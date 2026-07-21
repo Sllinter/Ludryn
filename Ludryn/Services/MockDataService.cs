@@ -774,10 +774,12 @@ public sealed class MockDataService
             or "PlayStation 1"
             or "PlayStation 2"
             or "PlayStation 3"
+            or "Xbox 360"
             or "PSP"
             or "PS1"
             or "PS2"
             or "PS3"
+            or "X360"
             or "GBA"
             or "SNES"
             or "N64";

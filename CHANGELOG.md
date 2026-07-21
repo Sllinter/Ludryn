@@ -1,5 +1,12 @@
 ﻿# Changelog
 
+## 1.0.8.0 - 2026-07-21
+
+- Adiciona Xbox 360 as plataformas de emuladores e diretorios de ROMs.
+- Adiciona reconhecimento basico para Xenia e ROMs de Xbox 360.
+- Ajusta a escala geral do app para melhorar a adaptacao a outras resolucoes e proporcoes de tela.
+- Atualiza o link da ferramenta Xbox Full Screen Experience.
+
 ## 1.0.7.0 - 2026-06-19
 
 - Removido alguns bugs relacionados à utilização do mouse sobre os cards dos jogos e aplicativos
@@ -28,4 +35,3 @@
 ## 1.0.1.0 - 2026-06-07
 
 - Primeira versao distribuivel do Ludryn.
-

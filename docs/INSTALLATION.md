@@ -9,7 +9,7 @@
 ## 1. Habilite o Xbox Full Screen Experience
 
 Baixe a versão mais recente do
-[Xbox Full Screen Experience Tool](https://github.com/ashpynov/XboxFullScreenExperienceTool/releases/latest),
+[Xbox Full Screen Experience Tool](https://github.com/8bit2qubit/XboxFullScreenExperienceTool),
 execute a ferramenta e reinicie o Windows caso seja solicitado.
 
 ## 2. Instale o Ludryn

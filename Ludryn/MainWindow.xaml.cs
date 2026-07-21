@@ -22,6 +22,8 @@ namespace Ludryn;
 
 public sealed partial class MainWindow : Window
 {
+    private const double BaseLayoutWidth = 1920;
+    private const double BaseLayoutHeight = 1080;
     private readonly MockDataService _dataService = new();
     private readonly Button[] _tabButtons;
     private readonly DispatcherTimer _gamepadTimer = new();
@@ -62,11 +64,34 @@ public sealed partial class MainWindow : Window
         InitializeComponent();
         _tabButtons = [HomeTabButton, LibraryTabButton, EmulatorsTabButton, SettingsTabButton];
         ExtendsContentIntoTitleBar = true;
+        RootGrid.SizeChanged += RootGrid_SizeChanged;
         Fullscreen();
         ContentFrame.Navigated += ContentFrame_Navigated;
         ConfigureGamepadPolling();
         UpdateClock();
         NavigateToTab(AppSettingsService.StartupPageIndex);
+    }
+
+    private void RootGrid_SizeChanged(object sender, SizeChangedEventArgs e) =>
+        UpdateShellScale(e.NewSize.Width, e.NewSize.Height);
+
+    private void UpdateShellScale(double width, double height)
+    {
+        if (width <= 0 || height <= 0)
+        {
+            return;
+        }
+
+        var scale = Math.Min(1d, Math.Min(width / BaseLayoutWidth, height / BaseLayoutHeight));
+        if (scale <= 0)
+        {
+            return;
+        }
+
+        ShellScaleTransform.ScaleX = scale;
+        ShellScaleTransform.ScaleY = scale;
+        ScaledRoot.Width = width / scale;
+        ScaledRoot.Height = height / scale;
     }
 
     public void OpenGame(Game game)

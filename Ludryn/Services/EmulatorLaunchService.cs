@@ -40,6 +40,7 @@ public static class EmulatorLaunchService
             "flycast" => "Flycast",
             "redream" => "Redream",
             "mame" => "MAME",
+            "xenia" => "Xenia",
             _ => Path.GetFileNameWithoutExtension(executablePath)
         };
     }
@@ -237,6 +238,7 @@ public static class EmulatorLaunchService
         if (name.Contains("flycast")) return "flycast";
         if (name.Contains("redream")) return "redream";
         if (name.Equals("mame", StringComparison.OrdinalIgnoreCase) || name.StartsWith("mame", StringComparison.OrdinalIgnoreCase)) return "mame";
+        if (name.Contains("xenia")) return "xenia";
         return name;
     }
 
@@ -483,6 +485,7 @@ public static class EmulatorLaunchService
             or "PlayStation 1"
             or "PlayStation 2"
             or "PlayStation 3"
+            or "Xbox 360"
             or "Wii"
             or "Wii U"
             or "GameCube"
@@ -502,6 +505,7 @@ public static class EmulatorLaunchService
             or "PS1"
             or "PS2"
             or "PS3"
+            or "X360"
             or "GBA"
             or "SNES"
             or "N64";

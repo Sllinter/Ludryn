@@ -22,6 +22,7 @@ public sealed partial class AddRomDirectorySetupPage : Page, IGamepadFocusablePa
         "PlayStation 1",
         "Nintendo 64",
         "PlayStation 3",
+        "Xbox 360",
         "PSP",
         "NES",
         "Game Boy",

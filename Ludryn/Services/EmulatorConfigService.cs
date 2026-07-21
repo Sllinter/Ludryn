@@ -386,6 +386,7 @@ public sealed class EmulatorConfigService
                 "Game Gear" => extension is ".gg",
                 "Sega Saturn" => extension is ".cue" or ".chd" or ".iso" or ".ccd" or ".mds",
                 "Dreamcast" => extension is ".gdi" or ".cdi" or ".chd",
+                "Xbox 360" => extension is ".iso" or ".xex" or ".zar",
                 "Arcade" => extension is ".zip" or ".7z",
                 _ => extension is ".nsp" or ".xci" or ".iso" or ".chd" or ".cso" or ".rvz" or ".z64" or ".n64" or ".v64" or ".gba" or ".gbc" or ".gb" or ".sfc" or ".smc" or ".nes" or ".bin"
             };

@@ -48,6 +48,7 @@ public static class PlatformIconService
         "Ubisoft Connect" => "ubisoftconnect.png",
         "EA Play" => "EAPLAY.ico",
         "Xbox" => "xbox.ico",
+        "Xbox 360" or "X360" => "xbox.ico",
         "PCSX2" or "PlayStation 2" or "PS2" => "ps2.png",
         "RPCS3" or "PlayStation 3" or "PS3" => "ps3.png",
         "Yuzu" or "Nintendo Switch" => "nintendo.ico",

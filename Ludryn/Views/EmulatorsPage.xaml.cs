@@ -31,6 +31,7 @@ public sealed partial class EmulatorsPage : Page, IGamepadFocusablePage, IGamepa
         "Game Gear",
         "Sega Saturn",
         "Dreamcast",
+        "Xbox 360",
         "PSP",
         "Arcade"
     ];
@@ -270,6 +271,7 @@ public sealed partial class EmulatorsPage : Page, IGamepadFocusablePage, IGamepa
         "PlayStation 1" => "PlayStation 1",
         "Nintendo 64" => "Nintendo 64",
         "PlayStation 3" => "PlayStation 3",
+        "Xbox 360" => "Xbox 360",
         _ => platform
     };
 
@@ -282,6 +284,7 @@ public sealed partial class EmulatorsPage : Page, IGamepadFocusablePage, IGamepa
         "PlayStation 1" => "PlayStation 1\nPS1",
         "Nintendo 64" => "Nintendo 64\nN64",
         "PlayStation 3" => "PlayStation 3\nPS3",
+        "Xbox 360" => "Xbox 360\nX360",
         _ => platform
     };
 

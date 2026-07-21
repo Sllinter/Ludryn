@@ -19,7 +19,7 @@
 > [!IMPORTANT]
 > O Ludryn foi criado para o Xbox Full Screen Experience (FSE/Handheld Mode).
 > Antes de instalar, habilite o recurso com o
-> [Xbox Full Screen Experience Tool](https://github.com/ashpynov/XboxFullScreenExperienceTool/releases/latest).
+> [Xbox Full Screen Experience Tool](https://github.com/8bit2qubit/XboxFullScreenExperienceTool).
 
 ## O que é o Ludryn?
 
@@ -36,7 +36,7 @@ lojas e emuladores em uma única interface, navegável integralmente pelo contro
 ## Instalação rápida
 
 1. Use uma versão atualizada do Windows 11.
-2. Instale e execute o [Xbox Full Screen Experience Tool](https://github.com/ashpynov/XboxFullScreenExperienceTool/releases/latest).
+2. Instale e execute o [Xbox Full Screen Experience Tool](https://github.com/8bit2qubit/XboxFullScreenExperienceTool).
 3. Baixe o [Ludryn-Setup.exe](../../releases/latest/download/Ludryn-Setup.exe).
 4. Execute o instalador e confirme a solicitação de administrador.
 5. Abra `Configurações > Jogos > Experiência de tela inteira` no Windows.

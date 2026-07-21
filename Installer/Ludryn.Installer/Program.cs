@@ -17,7 +17,7 @@ internal static class Program
 internal sealed class InstallerForm : Form
 {
     private const string FseToolUrl =
-        "https://github.com/ashpynov/XboxFullScreenExperienceTool/releases/latest";
+        "https://github.com/8bit2qubit/XboxFullScreenExperienceTool";
 
     private readonly Label _title = new()
     {

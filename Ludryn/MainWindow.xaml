@@ -5,6 +5,10 @@
     Title="Ludryn">
     <Grid x:Name="RootGrid" Background="{StaticResource BaseBackgroundBrush}" KeyDown="Root_KeyDown"
           IsTabStop="True" XYFocusKeyboardNavigation="Enabled">
+        <Grid x:Name="ScaledRoot" HorizontalAlignment="Left" VerticalAlignment="Top">
+            <Grid.RenderTransform>
+                <ScaleTransform x:Name="ShellScaleTransform" ScaleX="1" ScaleY="1" />
+            </Grid.RenderTransform>
         <Frame x:Name="ContentFrame" CacheSize="4" />
 
         <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="0,34,56,0" Spacing="14">
@@ -120,6 +124,7 @@
                     <TextBlock x:Name="ProfilePanelHint" Grid.Row="3" Text="View abre ou fecha este menu" Foreground="{StaticResource SecondaryTextBrush}" FontSize="15" HorizontalAlignment="Center" Margin="0,22,0,0" />
                 </Grid>
             </Border>
+        </Grid>
         </Grid>
     </Grid>
 </Window>
