@@ -65,7 +65,8 @@ internal sealed class InstallerForm : Form
                 "Antes de instalar o Ludryn:\n\n" +
                 "1. Atualize o Windows 11.\n" +
                 "2. Execute o Xbox Full Screen Experience Tool para habilitar o FSE/Handheld Mode.\n" +
-                "3. Depois, instale o Ludryn e selecione-o como Xbox Home App.\n\n" +
+                "3. O instalador vai habilitar o Modo de Desenvolvedor do Windows, necessario para registrar o Xbox Home App.\n" +
+                "4. Depois, selecione o Ludryn como Xbox Home App.\n\n" +
                 "O FSE ja esta habilitado neste computador?",
                 "Pre-requisitos do Ludryn",
                 MessageBoxButtons.YesNo,
@@ -115,6 +116,15 @@ internal sealed class InstallerForm : Form
 
             SetStatus("Registrando a assinatura segura do aplicativo...");
             await Task.Run(() => TrustCertificate(certificatePath));
+
+            SetStatus("Habilitando o Modo de Desenvolvedor do Windows...");
+            var developerModeCommand = """
+                $unlockPath = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock';
+                New-Item -Path $unlockPath -Force | Out-Null;
+                New-ItemProperty -Path $unlockPath -Name 'AllowDevelopmentWithoutDevLicense' -PropertyType DWord -Value 1 -Force | Out-Null;
+                New-ItemProperty -Path $unlockPath -Name 'AllowAllTrustedApps' -PropertyType DWord -Value 1 -Force | Out-Null;
+                """;
+            await RunPowerShellAsync(developerModeCommand);
 
             SetStatus("Preparando os componentes do Windows...");
             var runtimeCommand = $$"""
@@ -314,6 +324,12 @@ internal sealed class InstallerForm : Form
     private static string GetReadablePowerShellError(string error, string output)
     {
         var message = string.IsNullOrWhiteSpace(error) ? output : error;
+        var knownError = GetKnownInstallError(message);
+        if (knownError is not null)
+        {
+            return knownError;
+        }
+
         if (!message.Contains("#< CLIXML", StringComparison.OrdinalIgnoreCase))
         {
             return message.Trim();
@@ -339,14 +355,31 @@ internal sealed class InstallerForm : Form
                 .Distinct()
                 .ToList();
 
-            return lines.Count > 0
+            var readableMessage = lines.Count > 0
                 ? string.Join(Environment.NewLine, lines).Trim()
                 : "O Windows recusou a instalacao. Consulte os logs do instalador.";
+            return GetKnownInstallError(readableMessage) ?? readableMessage;
         }
         catch
         {
             return "O Windows recusou a instalacao. Consulte os logs do instalador.";
         }
+    }
+
+    private static string? GetKnownInstallError(string message)
+    {
+        if (message.Contains("0x800701C8", StringComparison.OrdinalIgnoreCase) ||
+            message.Contains("SCCD has an invalid catalog", StringComparison.OrdinalIgnoreCase) ||
+            message.Contains("SCCD da funcionalidade personalizada tem um catalogo invalido", StringComparison.OrdinalIgnoreCase) ||
+            message.Contains("SCCD da funcionalidade personalizada tem um catálogo inválido", StringComparison.OrdinalIgnoreCase))
+        {
+            return "O Windows recusou registrar a permissao de Xbox Home App do Ludryn. " +
+                "Essa permissao usa um SCCD de desenvolvimento e exige que o Modo de Desenvolvedor do Windows esteja ativo. " +
+                "O instalador tentou habilitar isso automaticamente; reinicie o dispositivo, confirme em Configuracoes > Privacidade e seguranca > Para desenvolvedores se o Modo de Desenvolvedor esta ativo e execute o instalador novamente. " +
+                "Se o erro continuar neste dispositivo, a versao do Windows pode exigir um SCCD assinado oficialmente pela Microsoft para essa capability.";
+        }
+
+        return null;
     }
 
     private static string Quote(string path) =>

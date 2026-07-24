@@ -1,4 +1,9 @@
-﻿# Changelog
+# Changelog
+
+## 1.0.9.0 - 2026-07-24
+
+- Habilita automaticamente o Modo de Desenvolvedor do Windows antes de registrar o pacote Xbox Home App.
+- Melhora a mensagem do instalador quando o Windows recusa o SCCD da capability Xbox Home App.
 
 ## 1.0.8.0 - 2026-07-21
 
