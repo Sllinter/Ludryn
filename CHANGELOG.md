@@ -1,6 +1,6 @@
 # Changelog
 
-## 1.0.10.0 - Em desenvolvimento
+## 1.0.10.0 - 2026-12-17
 
 - Busca novas versões no GitHub ao iniciar e a cada seis horas.
 - Adiciona os botões **Buscar atualizações** e **Atualizar** em **Configurações → Sobre o app**, com suporte a controle.
