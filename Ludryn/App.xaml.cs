@@ -10,6 +10,8 @@ public partial class App : Application
     private static Window? _window;
     private AppInstance? _mainInstance;
     private bool _activationPending;
+    private readonly DispatcherTimer _updateTimer = new() { Interval = TimeSpan.FromHours(6) };
+    internal static AppUpdateService Updates { get; private set; } = null!;
 
     public App()
     {
@@ -34,14 +36,41 @@ public partial class App : Application
 
         _mainInstance.Activated += MainInstance_Activated;
         LudrynLogger.Log("app", "Ludryn launched.");
+        Updates = CreateUpdateService();
         _window = new MainWindow();
         _window.Activate();
+        Updates.CleanPreviousDownloads();
+        _updateTimer.Tick += async (_, _) => await Updates.CheckAsync();
+        _updateTimer.Start();
+        _ = Updates.CheckAsync();
 
         if (_activationPending)
         {
             _activationPending = false;
             BringMainWindowToFront();
         }
+    }
+
+    private static AppUpdateService CreateUpdateService()
+    {
+        Version version;
+        string temp;
+        try
+        {
+            var id = Windows.ApplicationModel.Package.Current.Id.Version;
+            version = new Version(id.Major, id.Minor, id.Build, id.Revision);
+            temp = Windows.Storage.ApplicationData.Current.TemporaryFolder.Path;
+        }
+        catch (InvalidOperationException)
+        {
+            // Unpackaged development builds have no MSIX identity.
+            version = typeof(App).Assembly.GetName().Version!;
+            temp = Path.GetTempPath();
+        }
+
+        var http = new HttpClient();
+        http.DefaultRequestHeaders.UserAgent.ParseAdd($"Ludryn/{version}");
+        return new AppUpdateService(version, new GitHubReleaseClient(http), temp, AppUpdateService.RunInstallerAsync);
     }
 
     public static MainWindow? MainWindow() => _window as MainWindow;

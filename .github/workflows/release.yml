@@ -31,6 +31,9 @@ jobs:
             throw "A tag $tagVersion não corresponde ao manifesto $manifestVersion."
           }
 
+      - name: Test updates
+        run: dotnet test Tests/Ludryn.Updates.Tests --configuration Release
+
       - name: Build installer
         shell: powershell
         run: .\Build-LudrynRelease.ps1

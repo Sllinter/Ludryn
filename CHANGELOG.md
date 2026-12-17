@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.0.10.0 - Em desenvolvimento
+
+- Busca novas versões no GitHub ao iniciar e a cada seis horas.
+- Adiciona os botões **Buscar atualizações** e **Atualizar** em **Configurações → Sobre o app**, com suporte a controle.
+- Verifica o tamanho e o SHA-256 do instalador antes de solicitar autorização do Windows e atualizar o pacote MSIX.
+
 ## 1.0.9.0 - 2026-07-24
 
 - Habilita automaticamente o Modo de Desenvolvedor do Windows antes de registrar o pacote Xbox Home App.

@@ -63,6 +63,8 @@ public sealed partial class MainWindow : Window
     {
         InitializeComponent();
         _tabButtons = [HomeTabButton, LibraryTabButton, EmulatorsTabButton, SettingsTabButton];
+        App.Updates.Changed += () => UpdateIndicator.Visibility =
+            App.Updates.Available is null ? Visibility.Collapsed : Visibility.Visible;
         ExtendsContentIntoTitleBar = true;
         RootGrid.SizeChanged += RootGrid_SizeChanged;
         Fullscreen();

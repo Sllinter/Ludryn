@@ -14,7 +14,7 @@
 
             <StackPanel HorizontalAlignment="Center" Spacing="6">
                 <TextBlock Text="CONFIGURAÇÕES" Foreground="#F2C98E" FontFamily="Georgia" FontSize="60" FontWeight="Bold" />
-                <TextBlock Text="Preferências da Ludryn" Foreground="{StaticResource SecondaryTextBrush}" FontSize="20" HorizontalAlignment="Center" />
+                <TextBlock x:Name="SettingsSubtitle" Text="Preferências do Ludryn" Foreground="{StaticResource SecondaryTextBrush}" FontSize="20" HorizontalAlignment="Center" />
             </StackPanel>
 
             <Grid Grid.Row="1" ColumnSpacing="28">
@@ -96,25 +96,23 @@
                         </Grid>
 
                         <Grid x:Name="AboutPanel" Visibility="Collapsed">
-                            <StackPanel Spacing="22">
-                                <StackPanel Spacing="4">
-                                    <TextBlock Text="Sobre o app" Foreground="#F2C98E" FontFamily="Georgia" FontSize="38" FontWeight="Bold" />
-                                    <TextBlock Text="Informacoes da instalacao atual do Ludryn." Foreground="{StaticResource SecondaryTextBrush}" FontSize="16" />
-                                </StackPanel>
-
+                            <StackPanel Spacing="20">
+                                <TextBlock Text="Sobre o app" Foreground="#F2C98E" FontFamily="Georgia" FontSize="38" FontWeight="Bold" />
                                 <Border CornerRadius="8" Background="#4A151821" BorderBrush="#35FFFFFF" BorderThickness="1" Padding="24,20">
-                                    <Grid ColumnSpacing="24">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*" />
-                                            <ColumnDefinition Width="Auto" />
-                                        </Grid.ColumnDefinitions>
-                                        <StackPanel Spacing="4">
-                                            <TextBlock Text="Versao atual" Foreground="White" FontSize="22" FontWeight="SemiBold" />
-                                            <TextBlock Text="Use essa informacao para conferir updates e releases." Foreground="{StaticResource SecondaryTextBrush}" FontSize="15" />
-                                        </StackPanel>
-                                        <TextBlock x:Name="AppVersionText" Grid.Column="1" Foreground="#D875F0" FontSize="24" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                    <Grid>
+                                        <TextBlock Text="Versão instalada" Foreground="White" FontSize="22" FontWeight="SemiBold" VerticalAlignment="Center" />
+                                        <TextBlock x:Name="AppVersionText" Foreground="#D875F0" FontSize="24" FontWeight="SemiBold" HorizontalAlignment="Right" />
                                     </Grid>
                                 </Border>
+                                <StackPanel Spacing="8">
+                                    <TextBlock Text="Atualizações" Foreground="White" FontSize="24" FontWeight="SemiBold" />
+                                    <TextBlock x:Name="UpdateStatusText" Foreground="{StaticResource SecondaryTextBrush}" FontSize="19"
+                                               TextWrapping="WrapWholeWords" AutomationProperties.LiveSetting="Polite" />
+                                </StackPanel>
+                                <Button x:Name="CheckUpdatesButton" Click="CheckUpdates_Click" Content="Buscar atualizações"
+                                        Style="{StaticResource SettingsRowButtonStyle}" HorizontalContentAlignment="Center" FontSize="21" Foreground="White" />
+                                <Button x:Name="InstallUpdateButton" Click="InstallUpdate_Click" Content="Atualizar" Visibility="Collapsed"
+                                        Style="{StaticResource SettingsRowButtonStyle}" HorizontalContentAlignment="Center" FontSize="21" Foreground="#F2C98E" />
                             </StackPanel>
                         </Grid>
                     </Grid>

@@ -33,12 +33,20 @@ public sealed partial class SettingsPage : Page, IGamepadFocusablePage, IGamepad
     {
         _dataService = e.Parameter as MockDataService;
         SteamGridDbApiKeyBox.Password = SteamGridDbService.TryReadApiKey(out _) ?? string.Empty;
-        AppVersionText.Text = GetAppVersion();
+        AppVersionText.Text = App.Updates.CurrentVersion.ToString();
+        App.Updates.Changed += RefreshUpdateStatus;
+        RefreshUpdateStatus();
         UpdateApiStatus();
         RefreshGameDirectories();
         _isCategoryNavigation = true;
         _actionIndex = 0;
         ShowCategory(0);
+    }
+
+    protected override void OnNavigatedFrom(NavigationEventArgs e)
+    {
+        App.Updates.Changed -= RefreshUpdateStatus;
+        base.OnNavigatedFrom(e);
     }
 
     public void FocusInitialElement()
@@ -151,6 +159,14 @@ public sealed partial class SettingsPage : Page, IGamepadFocusablePage, IGamepad
         {
             AddGameDirectory_Click(button, new RoutedEventArgs());
         }
+        else if (button == CheckUpdatesButton)
+        {
+            CheckUpdates_Click(button, new RoutedEventArgs());
+        }
+        else if (button == InstallUpdateButton)
+        {
+            InstallUpdate_Click(button, new RoutedEventArgs());
+        }
         else if (button.Tag is string)
         {
             RemoveGameDirectory_Click(button, new RoutedEventArgs());
@@ -214,27 +230,47 @@ public sealed partial class SettingsPage : Page, IGamepadFocusablePage, IGamepad
         {
             _actionButtons.AddRange([ApiKeyEditButton, RevealApiKeyButton, PasteApiKeyButton, CreateApiKeyButton]);
         }
+        else if (_categoryIndex == 3)
+        {
+            _actionButtons.Add(CheckUpdatesButton);
+            if (App.Updates.Available is not null)
+            {
+                _actionButtons.Add(InstallUpdateButton);
+            }
+        }
 
         _actionIndex = Math.Clamp(_actionIndex, 0, Math.Max(0, _actionButtons.Count - 1));
         UpdateCategoryVisuals();
         UpdateActionVisuals();
     }
 
-    private static string GetAppVersion()
+    private void RefreshUpdateStatus()
     {
-        try
+        var updates = App.Updates;
+        var available = updates.Available;
+        SettingsSubtitle.Text = available is null
+            ? "Preferências do Ludryn"
+            : $"Atualização {available.Version} disponível em Sobre o app";
+        AboutCategoryButton.Content = available is null ? "Sobre o app" : "Sobre o app  •  Novo";
+        UpdateStatusText.Text = updates.Status;
+        CheckUpdatesButton.IsEnabled = InstallUpdateButton.IsEnabled = !updates.IsBusy;
+        InstallUpdateButton.Visibility = available is null ? Visibility.Collapsed : Visibility.Visible;
+
+        if (_categoryIndex == 3 && !updates.IsBusy)
         {
-            var version = Windows.ApplicationModel.Package.Current.Id.Version;
-            return $"{version.Major}.{version.Minor}.{version.Build}.{version.Revision}";
-        }
-        catch
-        {
-            var version = typeof(App).Assembly.GetName().Version;
-            return version is null
-                ? "Desconhecida"
-                : $"{version.Major}.{version.Minor}.{version.Build}.{version.Revision}";
+            ShowCategory(3);
+            if (!_isCategoryNavigation)
+            {
+                FocusAction(_actionIndex);
+            }
         }
     }
+
+    private async void CheckUpdates_Click(object sender, RoutedEventArgs e) =>
+        await App.Updates.CheckAsync();
+
+    private async void InstallUpdate_Click(object sender, RoutedEventArgs e) =>
+        await App.Updates.InstallAsync();
 
     private void StartupPage_Click(object sender, RoutedEventArgs e)
     {

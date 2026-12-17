@@ -7,10 +7,10 @@ namespace Ludryn.Installer;
 internal static class Program
 {
     [STAThread]
-    private static void Main()
+    private static void Main(string[] args)
     {
         ApplicationConfiguration.Initialize();
-        Application.Run(new InstallerForm());
+        Application.Run(new InstallerForm(args is ["--update"]));
     }
 }
 
@@ -43,7 +43,7 @@ internal sealed class InstallerForm : Form
         MarqueeAnimationSpeed = 24
     };
 
-    public InstallerForm()
+    public InstallerForm(bool update)
     {
         Text = "Ludryn Setup";
         BackColor = Color.FromArgb(13, 13, 17);
@@ -60,6 +60,13 @@ internal sealed class InstallerForm : Form
 
         Shown += async (_, _) =>
         {
+            if (update)
+            {
+                _title.Text = "Atualizando Ludryn";
+                await InstallAsync(update: true);
+                return;
+            }
+
             var prerequisitesConfirmed = MessageBox.Show(
                 this,
                 "Antes de instalar o Ludryn:\n\n" +
@@ -82,7 +89,7 @@ internal sealed class InstallerForm : Form
                 return;
             }
 
-            await InstallAsync();
+            await InstallAsync(update: false);
         };
         FormClosing += (_, e) =>
         {
@@ -93,7 +100,7 @@ internal sealed class InstallerForm : Form
         };
     }
 
-    private async Task InstallAsync()
+    private async Task InstallAsync(bool update)
     {
         var temporaryDirectory = Path.Combine(
             Path.GetTempPath(),
@@ -115,16 +122,12 @@ internal sealed class InstallerForm : Form
                 Path.Combine(temporaryDirectory, "Ludryn.msix"));
 
             SetStatus("Registrando a assinatura segura do aplicativo...");
-            await Task.Run(() => TrustCertificate(certificatePath));
+            await Task.Run(() => TrustCertificate(certificatePath, update));
 
-            SetStatus("Habilitando o Modo de Desenvolvedor do Windows...");
-            var developerModeCommand = """
-                $unlockPath = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock';
-                New-Item -Path $unlockPath -Force | Out-Null;
-                New-ItemProperty -Path $unlockPath -Name 'AllowDevelopmentWithoutDevLicense' -PropertyType DWord -Value 1 -Force | Out-Null;
-                New-ItemProperty -Path $unlockPath -Name 'AllowAllTrustedApps' -PropertyType DWord -Value 1 -Force | Out-Null;
-                """;
-            await RunPowerShellAsync(developerModeCommand);
+            if (!update)
+            {
+                await EnableDeveloperModeAsync();
+            }
 
             SetStatus("Preparando os componentes do Windows...");
             var runtimeCommand = $$"""
@@ -138,6 +141,14 @@ internal sealed class InstallerForm : Form
                 }
                 """;
             await RunPowerShellAsync(runtimeCommand);
+
+            if (update)
+            {
+                SetStatus("Aplicando a atualização do Ludryn...");
+                await UpdatePackageAsync(packagePath);
+                CloseAfterUpdate();
+                return;
+            }
 
             SetStatus("Instalando o Ludryn como Xbox Home App...");
             var dataBackupPath = Path.Combine(temporaryDirectory, "UserDataBackup");
@@ -230,7 +241,8 @@ internal sealed class InstallerForm : Form
         {
             _progress.Style = ProgressBarStyle.Continuous;
             _progress.Value = 0;
-            _title.Text = "Nao foi possivel instalar";
+            Environment.ExitCode = 1;
+            _title.Text = update ? "Não foi possível atualizar" : "Não foi possível instalar";
             _status.Text = ex.Message;
             MessageBox.Show(
                 this,
@@ -252,6 +264,59 @@ internal sealed class InstallerForm : Form
         }
     }
 
+    private async Task EnableDeveloperModeAsync()
+    {
+        SetStatus("Habilitando o Modo de Desenvolvedor do Windows...");
+        var developerModeCommand = """
+            $unlockPath = 'HKLM:\SOFTWARE\Microsoft\Windows\CurrentVersion\AppModelUnlock';
+            New-Item -Path $unlockPath -Force | Out-Null;
+            New-ItemProperty -Path $unlockPath -Name 'AllowDevelopmentWithoutDevLicense' -PropertyType DWord -Value 1 -Force | Out-Null;
+            New-ItemProperty -Path $unlockPath -Name 'AllowAllTrustedApps' -PropertyType DWord -Value 1 -Force | Out-Null;
+            """;
+        await RunPowerShellAsync(developerModeCommand);
+    }
+
+    private static Task UpdatePackageAsync(string packagePath)
+    {
+        // Only perform an in-place upgrade. Never uninstall or downgrade on failure.
+        return RunPowerShellAsync($$"""
+            $existing = Get-AppxPackage -Name 'Kauac.Ludryn' |
+                Where-Object { $_.PackageFamilyName -eq 'Kauac.Ludryn_d9yz5w7yexjqp' };
+            if (-not $existing) {
+                throw 'O Ludryn nao esta instalado nesta conta do Windows.';
+            }
+
+            Add-AppxPackage -Path {{Quote(packagePath)}} -ForceApplicationShutdown -ErrorAction Stop;
+            $installed = Get-AppxPackage -Name 'Kauac.Ludryn' |
+                Where-Object { $_.PackageFamilyName -eq $existing.PackageFamilyName };
+            if (-not $installed -or [version]$installed.Version -le [version]$existing.Version) {
+                throw 'O Windows nao confirmou a atualizacao do Ludryn.';
+            }
+            """);
+    }
+
+    private void CloseAfterUpdate()
+    {
+        _progress.Style = ProgressBarStyle.Continuous;
+        _progress.Value = 100;
+        _title.Text = "Ludryn atualizado";
+        try
+        {
+            Process.Start(new ProcessStartInfo(
+                Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.Windows), "explorer.exe"),
+                @"shell:AppsFolder\Kauac.Ludryn_d9yz5w7yexjqp!App")
+            {
+                UseShellExecute = true
+            });
+        }
+        catch (Exception)
+        {
+            MessageBox.Show(this, "Atualização concluída. Abra o Ludryn pelo menu Iniciar.", "Ludryn");
+        }
+
+        Close();
+    }
+
     private void SetStatus(string status)
     {
         _status.Text = status;
@@ -267,11 +332,14 @@ internal sealed class InstallerForm : Form
         return destination;
     }
 
-    private static void TrustCertificate(string certificatePath)
+    private static void TrustCertificate(string certificatePath, bool update)
     {
         using var certificate = new X509Certificate2(certificatePath);
         AddCertificateToStore(certificate, StoreName.TrustedPeople);
-        AddCertificateToStore(certificate, StoreName.Root);
+        if (!update)
+        {
+            AddCertificateToStore(certificate, StoreName.Root);
+        }
     }
 
     private static void AddCertificateToStore(X509Certificate2 certificate, StoreName storeName)
@@ -299,7 +367,7 @@ internal sealed class InstallerForm : Form
         {
             StartInfo = new ProcessStartInfo
             {
-                FileName = "powershell.exe",
+                FileName = Path.Combine(Environment.SystemDirectory, @"WindowsPowerShell\v1.0\powershell.exe"),
                 Arguments = $"-NoProfile -NonInteractive -OutputFormat Text -EncodedCommand {encodedCommand}",
                 UseShellExecute = false,
                 CreateNoWindow = true,

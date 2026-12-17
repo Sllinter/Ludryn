@@ -56,8 +56,12 @@
                     </Button>
                     <Button x:Name="SettingsTabButton" Grid.Column="3" Click="SettingsTab_Click" Style="{StaticResource BottomTabButtonStyle}" IsTabStop="False">
                         <StackPanel Spacing="5" HorizontalAlignment="Center">
-                            <FontIcon Glyph="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="30" />
-                            <TextBlock Text="Configuracoes" FontSize="18" />
+                            <Grid>
+                                <FontIcon Glyph="&#xE713;" FontFamily="Segoe MDL2 Assets" FontSize="30" />
+                                <Ellipse x:Name="UpdateIndicator" Visibility="Collapsed" Fill="#F2C98E" Width="11" Height="11"
+                                         HorizontalAlignment="Right" VerticalAlignment="Top" />
+                            </Grid>
+                            <TextBlock Text="Configurações" FontSize="18" />
                         </StackPanel>
                     </Button>
                 </Grid>

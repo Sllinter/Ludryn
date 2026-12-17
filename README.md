@@ -49,6 +49,13 @@ O Windows SmartScreen pode exibir um aviso porque o projeto ainda usa um
 certificado próprio. Confirme apenas se o arquivo foi baixado desta página
 oficial de Releases.
 
+## Atualizações
+
+A partir da versão 1.0.10.0, o Ludryn avisa na aba **Configurações** quando
+há uma nova versão estável no GitHub. Abra **Sobre o app** para escolher
+**Atualizar** ou **Buscar atualizações**. Quem usa uma versão anterior precisa
+instalar manualmente a primeira versão com esse recurso.
+
 ## Interface
 
 ### Biblioteca
